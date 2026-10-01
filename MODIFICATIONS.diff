@@ -1,0 +1,61 @@
+diff --git a/src/CrealityPrint.cpp b/src/CrealityPrint.cpp
+index 48e5d37..2ccde30 100644
+--- a/src/CrealityPrint.cpp
++++ b/src/CrealityPrint.cpp
+@@ -3116,6 +3116,17 @@ int CLI::run(int argc, char **argv)
+         }
+     }
+ 
++    // PRINTQUE: the CLI never created a GUI app, so wxGetApp()/preset_bundle
++    // segfault in the GUI PartPlate code below -- including inside the
++    // PartPlateList constructor itself (init -> select_plate ->
++    // NotifyAIChatSceneChanged -> GUI_App::easy_mode). Register a minimal one
++    // BEFORE the list is constructed.
++    if (wxApp::GetInstance() == nullptr) {
++        auto* pq_gapp = new Slic3r::GUI::GUI_App();
++        wxApp::SetInstance(pq_gapp);
++        if (pq_gapp->preset_bundle == nullptr)
++            pq_gapp->preset_bundle = new Slic3r::PresetBundle();
++    }
+     //BBS: partplate list
+     Slic3r::GUI::PartPlateList partplate_list(NULL, m_models.data(), printer_technology);
+     //use Pointfs insteadof Points
+diff --git a/src/slic3r/GUI/PartPlate.cpp b/src/slic3r/GUI/PartPlate.cpp
+index 6e21607..7461e7f 100644
+--- a/src/slic3r/GUI/PartPlate.cpp
++++ b/src/slic3r/GUI/PartPlate.cpp
+@@ -2935,15 +2935,8 @@ bool PartPlate::set_shape(const Pointfs& shape, const Pointfs& exclude_areas, Ve
+ 		calc_gridlines(poly, pp_bbox);
+ 
+ 		if (m_plater && wxGetApp().preset_bundle) {
+-			bool machine_is_belt = wxGetApp().preset_bundle->machine_is_belt();
+-
+-			for (int i=e_at_close;i<=e_at_set;++i)
+-                calc_vertex_for_icons(i - 1, m_action_icon[i], machine_is_belt);
+-            //calc_vertex_for_icons_background(m_right_top);
+-
+-			calc_vertex_for_number(false, m_plate_idx_icon);
+-
+-            generate_plate_name_texture();
++		// PRINTQUE: skip GUI-only plate visualization (icons / index number / name
++		// texture) -- not needed for headless slicing and crashes without a GL/GUI ctx.
+ 		}
+ 	}
+ 
+diff --git a/src/slic3r/GUI/Plater.cpp b/src/slic3r/GUI/Plater.cpp
+index 394712e..ffa1d42 100644
+--- a/src/slic3r/GUI/Plater.cpp
++++ b/src/slic3r/GUI/Plater.cpp
+@@ -1253,9 +1253,9 @@ static void remap_model_filament_assignments(const std::vector<unsigned int> &re
+ 
+ // Forward declarations for MixedFilament <-> Dialog mapping helpers.
+ namespace {
+-MixedFilamentResult build_result_from_mixed(const MixedFilament& mf);
+-void apply_result_to_mixed(const MixedFilamentResult& r, MixedFilament& mf);
+-void apply_result_append_to_manager(const MixedFilamentResult& r,
++static MixedFilamentResult build_result_from_mixed(const MixedFilament& mf);
++static void apply_result_to_mixed(const MixedFilamentResult& r, MixedFilament& mf);
++static void apply_result_append_to_manager(const MixedFilamentResult& r,
+                                     MixedFilamentManager& mgr,
+                                     const std::vector<std::string>& colors);
+ }

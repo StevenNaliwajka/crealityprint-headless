@@ -1,0 +1,25 @@
+[Unit]
+Description=CrealityPrint slice API (headless slicing service)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=slicer
+Group=slicer
+WorkingDirectory=/opt/slicer
+ExecStart=/usr/bin/python3 /opt/slicer/slice-api.py
+Environment=SLICER_PORT=8090
+Environment=SLICER_BIN=/usr/local/bin/crealityprint-cli
+Environment=SLICER_PROFILES=/opt/slicer/profiles
+Restart=on-failure
+RestartSec=3
+# CrealityPrint (headless via xvfb) needs a writable /tmp (mktemp, xvfb) and writes its
+# config/log under the service user's HOME (/opt/slicer/.config/Creality), so keep the
+# sandbox light: a private writable /tmp, no read-only ProtectSystem.
+PrivateTmp=true
+Environment=HOME=/opt/slicer
+ReadWritePaths=/var/lib/slicer /opt/slicer
+
+[Install]
+WantedBy=multi-user.target

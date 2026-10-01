@@ -1,0 +1,6 @@
+# build artifacts (CrealityPrint is cloned into /opt/slicer at install time, never committed)
+CrealityPrint/
+__pycache__/
+*.pyc
+*.o
+_data/
