@@ -1,0 +1,17 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    # The owner's own runner, as every job of this repo: nothing runs on GitHub's machines.
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: sudo apt-get update && sudo apt-get install -y python3 python3-pytest
+      - name: tests (scale maths, plate guard, build recovery, patches)
+        run: bash ci-test.sh
