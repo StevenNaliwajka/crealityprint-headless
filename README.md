@@ -54,7 +54,7 @@ On a Debian 12 machine with at least **16 GB RAM** and **70 GB disk** (the build
 refuses to start below 10 GB available memory or 25 GB free disk):
 
 ```bash
-git clone <this repository> /opt/slicer
+git clone https://github.com/StevenNaliwajka/crealityprint-headless.git /opt/slicer
 cd /opt/slicer
 sudo bash install.sh 2>&1 | tee /var/log/slicer-build.log
 ```
@@ -81,6 +81,8 @@ POST /slice?name=part.stl&nozzle=0.4&temp=210    body = model bytes  ->  gcode
 `slice.sh` runs one slice and `pack.sh` auto-orients and arranges several models across as
 many plates as they need. Both use CrealityPrint's own bundled Creality K1 SE profiles. The
 service has **no authentication**: run it only on a private network, behind whatever calls it.
+It listens on `127.0.0.1:8090` by default; set `SLICER_HOST=0.0.0.0` (and `SLICER_PORT`) in
+`slicer.service` to serve other machines.
 
 ## Licence
 

@@ -21,6 +21,6 @@ if python3 -c "import pytest" 2>/dev/null; then
   exec python3 -m pytest -q pack_scale_test.py plate_fit_test.py prune_partial_build_test.py patches_test.py
 fi
 
-# No pytest on the runner: both suites are unittest, so fall back rather than skip.
+# No pytest on the runner: all four suites are unittest, so fall back rather than skip.
 echo "(pytest not installed; running under unittest)"
 exec python3 -m unittest -v pack_scale_test plate_fit_test prune_partial_build_test patches_test

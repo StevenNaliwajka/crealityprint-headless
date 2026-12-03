@@ -10,6 +10,9 @@ Group=slicer
 WorkingDirectory=/opt/slicer
 ExecStart=/usr/bin/python3 /opt/slicer/slice-api.py
 Environment=SLICER_PORT=8090
+# Loopback only by default (the API has no authentication). To serve the print queue on
+# other machines of a private network:
+#Environment=SLICER_HOST=0.0.0.0
 Environment=SLICER_BIN=/usr/local/bin/crealityprint-cli
 Environment=SLICER_PROFILES=/opt/slicer/profiles
 Restart=on-failure

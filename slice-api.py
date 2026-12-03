@@ -24,6 +24,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 PORT = int(os.environ.get("SLICER_PORT", "8090"))
+# The API has no authentication, so it listens on loopback unless told otherwise:
+# SLICER_HOST=0.0.0.0 serves other machines (on a private network only).
+HOST = os.environ.get("SLICER_HOST", "127.0.0.1")
 INDIR = os.environ.get("SLICER_IN", "/var/lib/slicer/in")
 OUTDIR = os.environ.get("SLICER_OUT", "/var/lib/slicer/out")
 WRAPPER = os.environ.get("SLICER_WRAPPER", "/usr/local/bin/slice.sh")
@@ -403,5 +406,5 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print("slice API on :%d (slicer bin: %s, present=%s)" % (PORT, BIN, os.path.exists(BIN)))
-    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+    print("slice API on %s:%d (slicer bin: %s, present=%s)" % (HOST, PORT, BIN, os.path.exists(BIN)))
+    ThreadingHTTPServer((HOST, PORT), H).serve_forever()
